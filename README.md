@@ -2,26 +2,31 @@
 
 AI-powered employee lifecycle documentation and approval workflow platform for Hexagon Geosystems India. v1 implements the **Confirmation Process** end-to-end on top of one reusable workflow engine designed to onboard Offer, Appointment, Promotion, Transfer, Salary Review, Exit, Experience, and Relieving letters next with no schema changes.
 
-## What's fully built (v1)
+## What's fully built
 
 - **Confirmation workflow, end to end**: Case creation → Manager Review → HRBP Review → Letter Generation → Email → Closed, with role-based access at every step.
+- **Phase 2 workflows, end to end** — Promotion, Salary Review, Transfer, Exit — built on the exact same generic engine as Confirmation:
+  - Promotion & Salary Review: Case → Manager Review (enters new designation/salary) → HRBP Review (approve/reject) → Letter → Email → Closed
+  - Transfer & Exit: Case → HRBP Review (enters transfer/exit details + decision, no separate manager stage) → Letter → Email → Closed
+  - One generic route set (`/api/workflows/[type]/...`) drives all 4, instead of four near-duplicate route files — type-specific data lives in `workflow_cases.metadata` rather than new tables.
+  - Each has its own professional letter template (DOCX + PDF) with the Hexagon letterhead. These 4 are original wording (no source template was uploaded for them, unlike Confirmation/Probation Extension) — worth a legal/HR review before real-world use.
 - **Generic workflow engine** (`lib/workflow-engine`): stage transitions, audit logging, and notifications are driven entirely by data in `workflow_types.stage_definition` — not hardcoded per letter type.
-- **Document generation**: Confirmation Letter and Probation Extension Letter, generated as both DOCX and PDF, reproducing the exact wording/layout of the uploaded official templates with the real Hexagon letterhead.
+- **Document generation**: all 6 letter types generated as both DOCX and PDF.
 - **AI Copilot** (`lib/ai/claude.ts`), 100% wired to the real Anthropic API (model `claude-sonnet-5`, no mock mode — every function throws if `ANTHROPIC_API_KEY` isn't set):
   - Summarize manager feedback
   - Suggest confirm vs. extend-probation (advisory only)
   - Rewrite any comment professionally
-  - Draft the employee notification email
+  - Draft the employee notification email (all 6 letter types)
   - Detect missing/inconsistent case information before letter generation
   - Free-form workflow Q&A assistant
   - Every call is logged to `ai_interactions` for audit/cost tracking.
 - **RBAC**: Reporting Manager / HRBP / HR Operations / Admin, enforced both in Postgres RLS and in every API route via `lib/auth/rbac.ts`.
-- **Dashboard, Confirmations, Employees, Generated Letters, Templates, Analytics, Audit Logs, AI Assistant, Settings** — all reading live Supabase data.
+- **Dashboard, Confirmations, Promotions, Salary Reviews, Transfers, Exits, Employees, Generated Letters, Templates (with real upload), Analytics, Audit Logs, AI Assistant, Settings** — all reading live Supabase data.
 - **Daily cron** (`/api/cron/check-due-confirmations`) that auto-opens a confirmation case 30 days before an employee's probation ends.
 
-## Phase 2 (scaffolded, not yet built)
+## Still not built
 
-Transfers, Promotions, Salary Reviews, and Exit Management are registered as `workflow_types` in the schema (so the engine already knows their stage pipelines) but don't have dedicated UI yet — the sidebar marks them "Phase 2" rather than linking to a dead page. Building one is: add a letter generator function + a route folder that mirrors `app/api/workflows/confirmation/`, reusing `engine.ts` as-is.
+Offer Letter, Appointment Letter, Experience Letter, and Relieving Letter (as a standalone type separate from Exit) are registered as `workflow_types` in the schema but have no dedicated UI yet. Same pattern as Phase 2 would apply — add to `PHASE2_TYPES` in `lib/workflow-engine/phase2-config.ts`, a letter generator, and a stage-action schema.
 
 ## Tech stack
 

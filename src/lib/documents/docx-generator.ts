@@ -127,6 +127,252 @@ export async function generateConfirmationLetter(data: ConfirmationLetterData): 
   return Buffer.from(await Packer.toBuffer(doc));
 }
 
+export interface PromotionLetterData {
+  employeeName: string;
+  employeeCode: string;
+  currentDesignation: string;
+  newDesignation: string;
+  newGrade?: string;
+  effectiveDate: string;
+  letterDate: string;
+}
+
+export interface SalaryReviewLetterData {
+  employeeName: string;
+  employeeCode: string;
+  designation: string;
+  newSalaryAmount: string;
+  currency: string;
+  effectiveDate: string;
+  letterDate: string;
+}
+
+export interface TransferLetterData {
+  employeeName: string;
+  employeeCode: string;
+  designation: string;
+  currentDepartment: string;
+  newDepartment: string;
+  newLocation?: string;
+  effectiveDate: string;
+  letterDate: string;
+}
+
+export interface ExitLetterData {
+  employeeName: string;
+  employeeCode: string;
+  designation: string;
+  department: string;
+  lastWorkingDay: string;
+  exitType: string;
+  letterDate: string;
+}
+
+export async function generatePromotionLetter(data: PromotionLetterData): Promise<Buffer> {
+  const logo = await letterheadImage();
+  const doc = new Document({
+    sections: [
+      {
+        properties: { page: { size: PAGE, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } },
+        headers: { default: baseHeader(logo) },
+        footers: { default: baseFooter() },
+        children: [
+          new Paragraph({ children: [new TextRun({ text: data.letterDate, bold: true })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "PROMOTION LETTER", bold: true, underline: { type: UnderlineType.SINGLE } })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "Name: ", bold: true }), new TextRun(data.employeeName)] }),
+          new Paragraph({ children: [new TextRun({ text: "Employee Code: ", bold: true }), new TextRun(data.employeeCode)] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun(`Dear ${data.employeeName},`)] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({
+            children: [
+              new TextRun("We are pleased to inform you that in recognition of your contribution and performance, you have been promoted from "),
+              new TextRun({ text: data.currentDesignation, bold: true }),
+              new TextRun(" to "),
+              new TextRun({ text: data.newDesignation, bold: true }),
+              ...(data.newGrade ? [new TextRun(` (Grade: ${data.newGrade})`)] : []),
+              new TextRun(", effective "),
+              new TextRun({ text: data.effectiveDate, bold: true }),
+              new TextRun("."),
+            ],
+          }),
+          new Paragraph({ text: "" }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                "All other terms and conditions of your employment remain unchanged unless communicated separately. We congratulate you on this achievement and look forward to your continued contribution to the organization."
+              ),
+            ],
+          }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun("Yours Sincerely,")] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "For Hexagon Geosystems India Pvt Ltd.", bold: true })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "Rohit Kaushik", bold: true })] }),
+          new Paragraph({ children: [new TextRun({ text: "Chief Human Resources Officer - Hexagon India", bold: true })] }),
+        ],
+      },
+    ],
+  });
+  return Buffer.from(await Packer.toBuffer(doc));
+}
+
+export async function generateSalaryReviewLetter(data: SalaryReviewLetterData): Promise<Buffer> {
+  const logo = await letterheadImage();
+  const doc = new Document({
+    sections: [
+      {
+        properties: { page: { size: PAGE, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } },
+        headers: { default: baseHeader(logo) },
+        footers: { default: baseFooter() },
+        children: [
+          new Paragraph({ children: [new TextRun({ text: data.letterDate, bold: true })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "COMPENSATION REVISION LETTER", bold: true, underline: { type: UnderlineType.SINGLE } })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "Name: ", bold: true }), new TextRun(data.employeeName)] }),
+          new Paragraph({ children: [new TextRun({ text: "Employee Code: ", bold: true }), new TextRun(data.employeeCode)] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun(`Dear ${data.employeeName},`)] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({
+            children: [
+              new TextRun("Further to your compensation review as "),
+              new TextRun({ text: data.designation, bold: true }),
+              new TextRun(", we are pleased to inform you that your revised annual compensation will be "),
+              new TextRun({ text: `${data.currency} ${data.newSalaryAmount}`, bold: true }),
+              new TextRun(", effective "),
+              new TextRun({ text: data.effectiveDate, bold: true }),
+              new TextRun("."),
+            ],
+          }),
+          new Paragraph({ text: "" }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                "All other terms and conditions of your employment remain unchanged. A detailed compensation breakup will be shared separately by the Payroll team."
+              ),
+            ],
+          }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun("Yours Sincerely,")] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "For Hexagon Geosystems India Pvt Ltd.", bold: true })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "Rohit Kaushik", bold: true })] }),
+          new Paragraph({ children: [new TextRun({ text: "Chief Human Resources Officer - Hexagon India", bold: true })] }),
+        ],
+      },
+    ],
+  });
+  return Buffer.from(await Packer.toBuffer(doc));
+}
+
+export async function generateTransferLetter(data: TransferLetterData): Promise<Buffer> {
+  const logo = await letterheadImage();
+  const doc = new Document({
+    sections: [
+      {
+        properties: { page: { size: PAGE, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } },
+        headers: { default: baseHeader(logo) },
+        footers: { default: baseFooter() },
+        children: [
+          new Paragraph({ children: [new TextRun({ text: data.letterDate, bold: true })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "TRANSFER LETTER", bold: true, underline: { type: UnderlineType.SINGLE } })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "Name: ", bold: true }), new TextRun(data.employeeName)] }),
+          new Paragraph({ children: [new TextRun({ text: "Employee Code: ", bold: true }), new TextRun(data.employeeCode)] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun(`Dear ${data.employeeName},`)] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({
+            children: [
+              new TextRun("This is to inform you that you are being transferred from "),
+              new TextRun({ text: data.currentDepartment, bold: true }),
+              new TextRun(" to "),
+              new TextRun({ text: data.newDepartment, bold: true }),
+              ...(data.newLocation ? [new TextRun(" at "), new TextRun({ text: data.newLocation, bold: true })] : []),
+              new TextRun(", effective "),
+              new TextRun({ text: data.effectiveDate, bold: true }),
+              new TextRun(". Your designation as "),
+              new TextRun({ text: data.designation, bold: true }),
+              new TextRun(" remains unchanged."),
+            ],
+          }),
+          new Paragraph({ text: "" }),
+          new Paragraph({
+            children: [new TextRun("All other terms and conditions of your employment remain unchanged. Please coordinate with your new reporting manager for onboarding into the new team.")],
+          }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun("Yours Sincerely,")] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "For Hexagon Geosystems India Pvt Ltd.", bold: true })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "Rohit Kaushik", bold: true })] }),
+          new Paragraph({ children: [new TextRun({ text: "Chief Human Resources Officer - Hexagon India", bold: true })] }),
+        ],
+      },
+    ],
+  });
+  return Buffer.from(await Packer.toBuffer(doc));
+}
+
+export async function generateExitLetter(data: ExitLetterData): Promise<Buffer> {
+  const logo = await letterheadImage();
+  const doc = new Document({
+    sections: [
+      {
+        properties: { page: { size: PAGE, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } },
+        headers: { default: baseHeader(logo) },
+        footers: { default: baseFooter() },
+        children: [
+          new Paragraph({ children: [new TextRun({ text: data.letterDate, bold: true })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "RELIEVING LETTER", bold: true, underline: { type: UnderlineType.SINGLE } })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "Name: ", bold: true }), new TextRun(data.employeeName)] }),
+          new Paragraph({ children: [new TextRun({ text: "Employee Code: ", bold: true }), new TextRun(data.employeeCode)] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun(`Dear ${data.employeeName},`)] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({
+            children: [
+              new TextRun("This is to confirm that you were employed with Hexagon Geosystems India Pvt Ltd. as "),
+              new TextRun({ text: data.designation, bold: true }),
+              new TextRun(" in the "),
+              new TextRun({ text: data.department, bold: true }),
+              new TextRun(" department, and your "),
+              new TextRun({ text: data.exitType, bold: true }),
+              new TextRun(" is effective from your last working day, "),
+              new TextRun({ text: data.lastWorkingDay, bold: true }),
+              new TextRun("."),
+            ],
+          }),
+          new Paragraph({ text: "" }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                "We thank you for your contribution during your tenure and wish you success in your future endeavors. Full and final settlement will be processed as per company policy."
+              ),
+            ],
+          }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun("Yours Sincerely,")] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "For Hexagon Geosystems India Pvt Ltd.", bold: true })] }),
+          new Paragraph({ text: "" }),
+          new Paragraph({ children: [new TextRun({ text: "Rohit Kaushik", bold: true })] }),
+          new Paragraph({ children: [new TextRun({ text: "Chief Human Resources Officer - Hexagon India", bold: true })] }),
+        ],
+      },
+    ],
+  });
+  return Buffer.from(await Packer.toBuffer(doc));
+}
 export async function generateProbationExtensionLetter(data: ProbationExtensionLetterData): Promise<Buffer> {
   const logo = await letterheadImage();
 

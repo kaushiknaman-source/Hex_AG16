@@ -26,10 +26,10 @@ const nav = [
     section: "EMPLOYEE LIFECYCLE",
     items: [
       { href: "/confirmations", label: "Confirmations", icon: Users },
-      { href: "/transfers", label: "Transfers", icon: ArrowRightLeft, planned: true },
-      { href: "/promotions", label: "Promotions", icon: Award, planned: true },
-      { href: "/salary-reviews", label: "Salary Reviews", icon: DollarSign, planned: true },
-      { href: "/exits", label: "Exit Management", icon: LogOut, planned: true },
+      { href: "/transfers", label: "Transfers", icon: ArrowRightLeft },
+      { href: "/promotions", label: "Promotions", icon: Award },
+      { href: "/salary-reviews", label: "Salary Reviews", icon: DollarSign },
+      { href: "/exits", label: "Exit Management", icon: LogOut },
     ],
   },
   {

@@ -11,7 +11,7 @@ import { CaseTimeline } from "@/components/workflow/case-timeline";
 import { ManagerReviewForm } from "@/components/workflow/manager-review-form";
 import { HrbpReviewForm } from "@/components/workflow/hrbp-review-form";
 import { formatDate } from "@/lib/utils";
-import { FileDown, Mail, Eye, Download } from "lucide-react";
+import { FileDown, Mail } from "lucide-react";
 
 export default function ConfirmationCaseDetail() {
   const params = useParams<{ id: string }>();
@@ -23,8 +23,6 @@ export default function ConfirmationCaseDetail() {
   const [error, setError] = useState<string | null>(null);
   const [missingInfoCheck, setMissingInfoCheck] = useState<string | null>(null);
   const [checkingMissingInfo, setCheckingMissingInfo] = useState(false);
-  const [draftText, setDraftText] = useState<string | null>(null);
-  const [draftLoading, setDraftLoading] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -58,41 +56,6 @@ export default function ConfirmationCaseDetail() {
       return;
     }
     load();
-  }
-
-  async function previewDraft() {
-    setDraftLoading(true);
-    setError(null);
-    const letterType = data.managerReview?.recommendation === "extend_probation" ? "probation_extension" : "confirmation";
-    const res = await fetch(`/api/ai/draft-email`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        employeeName: employee?.full_name,
-        letterType,
-        designation: employee?.designation,
-      }),
-    });
-    const json = await res.json().catch(() => ({}));
-    setDraftLoading(false);
-    if (!res.ok) {
-      setError(json.error ?? "Failed to generate draft.");
-      return;
-    }
-    setDraftText(json.result ?? "");
-  }
-
-  function downloadDraft() {
-    if (!draftText) return;
-    const blob = new Blob([draftText], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${kase.case_number}-email-draft.txt`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
   }
 
   async function sendEmail() {
@@ -199,22 +162,7 @@ export default function ConfirmationCaseDetail() {
               <Card>
                 <CardContent className="p-5">
                   <h3 className="text-white font-medium mb-2">Send Email</h3>
-                  <p className="text-xs text-slate-400 mb-4">AI will draft the employee email. You can preview and download the draft before sending.</p>
-                  <div className="flex items-center gap-3 mb-3">
-                    <Button variant="outline" onClick={previewDraft} disabled={draftLoading}>
-                      <Eye className="h-4 w-4 mr-1" /> {draftLoading ? "Drafting…" : "Preview Draft"}
-                    </Button>
-                    {draftText && (
-                      <Button variant="outline" onClick={downloadDraft}>
-                        <Download className="h-4 w-4 mr-1" /> Download Draft
-                      </Button>
-                    )}
-                  </div>
-                  {draftText && (
-                    <div className="rounded-lg border border-hexagon-sky/30 bg-hexagon-sky/5 p-3 text-xs text-slate-300 mb-4 whitespace-pre-wrap max-h-64 overflow-y-auto">
-                      {draftText}
-                    </div>
-                  )}
+                  <p className="text-xs text-slate-400 mb-4">AI will draft the employee email; you can review it before sending in a future revision.</p>
                   <Button onClick={sendEmail} disabled={actionLoading}>
                     <Mail className="h-4 w-4 mr-1" /> {actionLoading ? "Sending…" : "Send Email"}
                   </Button>

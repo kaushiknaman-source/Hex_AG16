@@ -1,7 +1,14 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ConfirmationLetterData, ProbationExtensionLetterData } from "./docx-generator";
+import type {
+  ConfirmationLetterData,
+  ProbationExtensionLetterData,
+  PromotionLetterData,
+  SalaryReviewLetterData,
+  TransferLetterData,
+  ExitLetterData,
+} from "./docx-generator";
 
 // Vercel's serverless functions do not ship LibreOffice, so we can't shell
 // out to `soffice --convert-to pdf`. Instead both the DOCX and the PDF are
@@ -150,4 +157,134 @@ export async function generateProbationExtensionLetterPdf(data: ProbationExtensi
 
   const bytes = await pdf.save();
   return Buffer.from(bytes);
+}
+
+export async function generatePromotionLetterPdf(data: PromotionLetterData): Promise<Buffer> {
+  const { pdf, regular, bold, writeParagraph, blankLine } = await buildDoc();
+  writeParagraph([{ text: data.letterDate, font: bold }]);
+  writeParagraph([{ text: "PROMOTION LETTER", font: bold }], 12);
+  blankLine(2);
+  writeParagraph([{ text: "Name:", font: bold }, { text: ` ${data.employeeName}`, font: regular }]);
+  writeParagraph([{ text: "Employee Code:", font: bold }, { text: ` ${data.employeeCode}`, font: regular }]);
+  blankLine(6);
+  writeParagraph([{ text: `Dear ${data.employeeName},`, font: regular }]);
+  blankLine(6);
+  writeParagraph([
+    { text: "We are pleased to inform you that in recognition of your contribution and performance, you have been promoted from", font: regular },
+    { text: ` ${data.currentDesignation}`, font: bold },
+    { text: " to", font: regular },
+    { text: ` ${data.newDesignation}${data.newGrade ? ` (Grade: ${data.newGrade})` : ""}`, font: bold },
+    { text: ", effective", font: regular },
+    { text: ` ${data.effectiveDate}.`, font: bold },
+  ]);
+  writeParagraph([
+    { text: "All other terms and conditions of your employment remain unchanged unless communicated separately. We congratulate you on this achievement and look forward to your continued contribution to the organization.", font: regular },
+  ]);
+  blankLine(6);
+  writeParagraph([{ text: "Yours Sincerely,", font: regular }]);
+  blankLine(6);
+  writeParagraph([{ text: "For Hexagon Geosystems India Pvt Ltd.", font: bold }]);
+  blankLine(18);
+  writeParagraph([{ text: "Rohit Kaushik", font: bold }]);
+  writeParagraph([{ text: "Chief Human Resources Officer - Hexagon India", font: bold }]);
+  return Buffer.from(await pdf.save());
+}
+
+export async function generateSalaryReviewLetterPdf(data: SalaryReviewLetterData): Promise<Buffer> {
+  const { pdf, regular, bold, writeParagraph, blankLine } = await buildDoc();
+  writeParagraph([{ text: data.letterDate, font: bold }]);
+  writeParagraph([{ text: "COMPENSATION REVISION LETTER", font: bold }], 12);
+  blankLine(2);
+  writeParagraph([{ text: "Name:", font: bold }, { text: ` ${data.employeeName}`, font: regular }]);
+  writeParagraph([{ text: "Employee Code:", font: bold }, { text: ` ${data.employeeCode}`, font: regular }]);
+  blankLine(6);
+  writeParagraph([{ text: `Dear ${data.employeeName},`, font: regular }]);
+  blankLine(6);
+  writeParagraph([
+    { text: "Further to your compensation review as", font: regular },
+    { text: ` ${data.designation},`, font: bold },
+    { text: " we are pleased to inform you that your revised annual compensation will be", font: regular },
+    { text: ` ${data.currency} ${data.newSalaryAmount},`, font: bold },
+    { text: " effective", font: regular },
+    { text: ` ${data.effectiveDate}.`, font: bold },
+  ]);
+  writeParagraph([
+    { text: "All other terms and conditions of your employment remain unchanged. A detailed compensation breakup will be shared separately by the Payroll team.", font: regular },
+  ]);
+  blankLine(6);
+  writeParagraph([{ text: "Yours Sincerely,", font: regular }]);
+  blankLine(6);
+  writeParagraph([{ text: "For Hexagon Geosystems India Pvt Ltd.", font: bold }]);
+  blankLine(18);
+  writeParagraph([{ text: "Rohit Kaushik", font: bold }]);
+  writeParagraph([{ text: "Chief Human Resources Officer - Hexagon India", font: bold }]);
+  return Buffer.from(await pdf.save());
+}
+
+export async function generateTransferLetterPdf(data: TransferLetterData): Promise<Buffer> {
+  const { pdf, regular, bold, writeParagraph, blankLine } = await buildDoc();
+  writeParagraph([{ text: data.letterDate, font: bold }]);
+  writeParagraph([{ text: "TRANSFER LETTER", font: bold }], 12);
+  blankLine(2);
+  writeParagraph([{ text: "Name:", font: bold }, { text: ` ${data.employeeName}`, font: regular }]);
+  writeParagraph([{ text: "Employee Code:", font: bold }, { text: ` ${data.employeeCode}`, font: regular }]);
+  blankLine(6);
+  writeParagraph([{ text: `Dear ${data.employeeName},`, font: regular }]);
+  blankLine(6);
+  writeParagraph([
+    { text: "This is to inform you that you are being transferred from", font: regular },
+    { text: ` ${data.currentDepartment}`, font: bold },
+    { text: " to", font: regular },
+    { text: ` ${data.newDepartment}`, font: bold },
+    ...(data.newLocation ? [{ text: " at", font: regular }, { text: ` ${data.newLocation}`, font: bold }] : []),
+    { text: ", effective", font: regular },
+    { text: ` ${data.effectiveDate}.`, font: bold },
+    { text: " Your designation as", font: regular },
+    { text: ` ${data.designation}`, font: bold },
+    { text: " remains unchanged.", font: regular },
+  ]);
+  writeParagraph([
+    { text: "All other terms and conditions of your employment remain unchanged. Please coordinate with your new reporting manager for onboarding into the new team.", font: regular },
+  ]);
+  blankLine(6);
+  writeParagraph([{ text: "Yours Sincerely,", font: regular }]);
+  blankLine(6);
+  writeParagraph([{ text: "For Hexagon Geosystems India Pvt Ltd.", font: bold }]);
+  blankLine(18);
+  writeParagraph([{ text: "Rohit Kaushik", font: bold }]);
+  writeParagraph([{ text: "Chief Human Resources Officer - Hexagon India", font: bold }]);
+  return Buffer.from(await pdf.save());
+}
+
+export async function generateExitLetterPdf(data: ExitLetterData): Promise<Buffer> {
+  const { pdf, regular, bold, writeParagraph, blankLine } = await buildDoc();
+  writeParagraph([{ text: data.letterDate, font: bold }]);
+  writeParagraph([{ text: "RELIEVING LETTER", font: bold }], 12);
+  blankLine(2);
+  writeParagraph([{ text: "Name:", font: bold }, { text: ` ${data.employeeName}`, font: regular }]);
+  writeParagraph([{ text: "Employee Code:", font: bold }, { text: ` ${data.employeeCode}`, font: regular }]);
+  blankLine(6);
+  writeParagraph([{ text: `Dear ${data.employeeName},`, font: regular }]);
+  blankLine(6);
+  writeParagraph([
+    { text: "This is to confirm that you were employed with Hexagon Geosystems India Pvt Ltd. as", font: regular },
+    { text: ` ${data.designation}`, font: bold },
+    { text: " in the", font: regular },
+    { text: ` ${data.department}`, font: bold },
+    { text: " department, and your", font: regular },
+    { text: ` ${data.exitType}`, font: bold },
+    { text: " is effective from your last working day,", font: regular },
+    { text: ` ${data.lastWorkingDay}.`, font: bold },
+  ]);
+  writeParagraph([
+    { text: "We thank you for your contribution during your tenure and wish you success in your future endeavors. Full and final settlement will be processed as per company policy.", font: regular },
+  ]);
+  blankLine(6);
+  writeParagraph([{ text: "Yours Sincerely,", font: regular }]);
+  blankLine(6);
+  writeParagraph([{ text: "For Hexagon Geosystems India Pvt Ltd.", font: bold }]);
+  blankLine(18);
+  writeParagraph([{ text: "Rohit Kaushik", font: bold }]);
+  writeParagraph([{ text: "Chief Human Resources Officer - Hexagon India", font: bold }]);
+  return Buffer.from(await pdf.save());
 }

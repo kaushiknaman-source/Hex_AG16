@@ -85,13 +85,20 @@ export async function rewriteProfessionally(params: { text: string; userId?: str
 /** Draft the notification email that accompanies a generated letter. */
 export async function draftEmployeeEmail(params: {
   employeeName: string;
-  letterType: "confirmation" | "probation_extension";
+  letterType: "confirmation" | "probation_extension" | "promotion" | "salary_review" | "transfer" | "exit";
   designation?: string;
   userId?: string;
   caseId?: string;
 }) {
-  const system =
-    "Draft a short, warm, professional HR email (under 150 words) to an employee, informing them their letter is attached. Match the tone to whether this is a confirmation (celebratory but professional) or a probation extension (supportive, constructive, non-punitive). Return only the email body, no subject line.";
+  const toneByType: Record<string, string> = {
+    confirmation: "celebratory but professional",
+    probation_extension: "supportive, constructive, non-punitive",
+    promotion: "warm and congratulatory",
+    salary_review: "professional and positive",
+    transfer: "clear and informative, welcoming to the new team/location",
+    exit: "respectful, appreciative of their contribution, professional",
+  };
+  const system = `Draft a short, warm, professional HR email (under 150 words) to an employee, informing them their letter is attached. Match the tone to the letter type: ${toneByType[params.letterType] ?? "professional"}. Return only the email body, no subject line.`;
   const prompt = `Employee: ${params.employeeName}\nLetter type: ${params.letterType}${params.designation ? `\nDesignation: ${params.designation}` : ""}`;
   const text = await ask(prompt, system, 300);
   await log({ userId: params.userId, caseId: params.caseId, featureType: "draft_email", prompt, response: text });
