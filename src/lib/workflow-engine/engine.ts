@@ -48,6 +48,13 @@ export async function createCase(params: {
   const wfType = await getWorkflowTypeByCode(params.workflowTypeCode);
   const stages = wfType.stage_definition;
   const firstStage = stages[0];
+  const secondStage = stages[1];
+  // 'case_created' (stages[0]) is an instantaneous, already-complete event at
+  // creation time — nobody needs to act on it. The case must immediately
+  // point at the *next* real stage, or every screen that checks
+  // `case.current_stage` (e.g. deciding whether to show the Manager Review
+  // form) will never match, even though the timeline correctly shows that
+  // stage as active.
 
   const { data: kase, error } = await db
     .from("workflow_cases")
@@ -55,7 +62,7 @@ export async function createCase(params: {
       workflow_type_id: wfType.id,
       employee_id: params.employeeId,
       status: "in_progress" as CaseStatus,
-      current_stage: firstStage.key,
+      current_stage: secondStage ? secondStage.key : firstStage.key,
       priority: params.priority ?? "medium",
       initiated_by: params.initiatedBy,
       due_date: params.dueDate ?? null,
@@ -85,8 +92,7 @@ export async function createCase(params: {
     after: kase,
   });
 
-  const second = stages[1];
-  if (second) await notifyRole(second.role, `New ${wfType.code} case ${kase.case_number} assigned`, kase.id);
+  if (secondStage) await notifyRole(secondStage.role, `New ${wfType.code} case ${kase.case_number} assigned`, kase.id);
 
   return kase;
 }
