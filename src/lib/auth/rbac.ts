@@ -36,6 +36,16 @@ export async function requireRole(allowed: UserRole[]): Promise<SessionUser> {
 /** Standard error -> HTTP response mapper for API route catch blocks. */
 export function toErrorResponse(err: unknown) {
   const status = (err as any)?.status ?? 500;
-  const message = err instanceof Error ? err.message : "Unexpected server error.";
+  // Supabase/Postgres errors aren't JS Error instances — they're plain
+  // objects shaped like { message, code, details, hint }. Without this check,
+  // every database-level failure (missing column, constraint violation, RLS
+  // denial) surfaced as a useless "Unexpected server error." with no way to
+  // debug it. Now the real message comes through either way.
+  const message =
+    err instanceof Error
+      ? err.message
+      : typeof (err as any)?.message === "string"
+      ? (err as any).message
+      : "Unexpected server error.";
   return Response.json({ error: message }, { status });
 }
